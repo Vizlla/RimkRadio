@@ -378,7 +378,8 @@
         { key: 'aulas',    label: 'Aulas',    icon: 'fa-graduation-cap',   color: '#FF8A1F' },
         { key: 'noticias', label: 'Notícias', icon: 'fa-newspaper',        color: '#4D8DFF' },
         { key: 'esportes', label: 'Esportes', icon: 'fa-futbol',           color: '#1DE9A0' },
-        { key: 'humor',    label: 'Humor',    icon: 'fa-face-laugh-beam',  color: '#FF2BD6' }
+        { key: 'humor',    label: 'Humor',    icon: 'fa-face-laugh-beam',  color: '#FF2BD6' },
+        { key: 'lousa',    label: 'Lousa',    icon: 'fa-chalkboard',       color: '#7CFFB2' }
     ];
     const CAT_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
     const catOf = (k) => CAT_BY_KEY[k] || CAT_BY_KEY.musica;
@@ -794,6 +795,22 @@
             ch.on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'room_feed' }, (p) => {
                 try { if (roomId === id && window.RimkFeed && p.old) RimkFeed.push({ k: 'del', id: p.old.id }); } catch (e) { console.error(e); }
             });
+            // Lousa (tabela room_board): itens novos, movidos/redimensionados e apagados, ao vivo
+            ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_board', filter: `room_id=eq.${id}` }, (p) => {
+                try { if (roomId === id && window.RimkBoard) RimkBoard.push({ k: 'add', row: p.new }); } catch (e) { console.error(e); }
+            });
+            ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'room_board', filter: `room_id=eq.${id}` }, (p) => {
+                try { if (roomId === id && window.RimkBoard) RimkBoard.push({ k: 'upd', row: p.new }); } catch (e) { console.error(e); }
+            });
+            // DELETE não aceita filtro: a lousa ignora ids que não são dela
+            ch.on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'room_board' }, (p) => {
+                try { if (roomId === id && window.RimkBoard && p.old) RimkBoard.push({ k: 'del', id: p.old.id }); } catch (e) { console.error(e); }
+            });
+            // enquanto alguém arrasta, a posição chega por aqui (só visual; o valor final vem do banco)
+            ch.on('broadcast', { event: 'bd' }, ({ payload }) => {
+                if (roomId !== id || !payload || typeof payload.id !== 'string') return;
+                try { if (window.RimkBoard) RimkBoard.push({ k: 'mv', id: payload.id, x: payload.x, y: payload.y, w: payload.w }); } catch (e) { console.error(e); }
+            });
             ch.on('presence', { event: 'sync' }, () => {
                 const st = ch.presenceState();
                 users = Object.entries(st).map(([uid, metas]) => {
@@ -931,6 +948,28 @@
             },
             add: async (id, url) => { const { error } = await sb.rpc('feed_add', { p_room: id, p_url: url }); if (error) throw error; },
             remove: async (rowId) => { const { error } = await sb.rpc('feed_remove', { p_id: rowId }); if (error) throw error; },
+            uid: () => myUid(),
+            canRemove: (r) => r.user_id === myUid() || store.isAdmin()
+        };
+        // Lousa da sala (tabela room_board + funções board_add / board_move / board_remove: rode supabase-lousa.sql)
+        store.board = {
+            list: async (id) => {
+                const { data, error } = await sb.from('room_board').select('id,user_id,user_name,url,x,y,w,z,created_at').eq('room_id', id).order('created_at', { ascending: true }).limit(100);
+                if (error) throw error;
+                return data || [];
+            },
+            add: async (id, url, x, y, w) => { const { data, error } = await sb.rpc('board_add', { p_room: id, p_url: url, p_x: x, p_y: y, p_w: w }); if (error) throw error; return data; },
+            move: async (rowId, x, y, w, front) => { const { error } = await sb.rpc('board_move', { p_id: rowId, p_x: x, p_y: y, p_w: w, p_front: !!front }); if (error) throw error; },
+            remove: async (rowId) => { const { error } = await sb.rpc('board_remove', { p_id: rowId }); if (error) throw error; },
+            // foto do aparelho -> Storage (pasta com o id de quem enviou) -> link público
+            upload: async (blob, ext) => {
+                const uid = myUid(); if (!uid) throw new Error('not authenticated');
+                const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || 'jpg'}`;
+                const { error } = await sb.storage.from('board').upload(path, blob, { contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false });
+                if (error) throw error;
+                return sb.storage.from('board').getPublicUrl(path).data.publicUrl;
+            },
+            live: (payload) => { if (channel) channel.send({ type: 'broadcast', event: 'bd', payload }); },
             uid: () => myUid(),
             canRemove: (r) => r.user_id === myUid() || store.isAdmin()
         };
@@ -1213,6 +1252,7 @@
         if (unsubChat) unsubChat();
         unsubRoom = store.subscribeRoom(currentRoomId, onRoomData);
         if (window.RimkFeed) { const rid = currentRoomId, f = store.feed; RimkFeed.enter(f ? { list: () => f.list(rid), add: (u) => f.add(rid, u), remove: f.remove, uid: f.uid, canRemove: f.canRemove, color: (n) => userColors.get(n) || nameColor(n), avatar: (n) => avBubble(n, 'chat-avatar'), sound: () => sfx.feed() } : null); }
+        if (window.RimkBoard) { const rid = currentRoomId, b = store.board; RimkBoard.enter(b ? { list: () => b.list(rid), add: (u, x, y, w) => b.add(rid, u, x, y, w), move: b.move, remove: b.remove, upload: b.upload, live: b.live, uid: b.uid, me: () => clientUsername, canRemove: b.canRemove, color: (n) => userColors.get(n) || nameColor(n), avatar: (n) => avBubble(n, 'chat-avatar') } : null); }
         unsubChat = store.subscribeChat(currentRoomId, renderChat);
 
         if (unsubPresence) unsubPresence();
@@ -1234,6 +1274,7 @@
     function leaveRoomUI() {
         try { if (window.RimkStage) RimkStage.exit(); } catch (e) {}
         try { if (window.RimkFeed) RimkFeed.leave(); } catch (e) {}
+        try { if (window.RimkBoard) RimkBoard.leave(); } catch (e) {}
         try { store.leave(); } catch (e) {}
         if (unsubRoom) unsubRoom(); if (unsubChat) unsubChat(); if (unsubPresence) unsubPresence(); if (leavePresence) leavePresence();
         unsubRoom = unsubChat = unsubPresence = leavePresence = null; knownUsers = null;
@@ -1471,6 +1512,7 @@
         markChecked($('cat-grid-room'), c.key);
         updateCatAdminUI();
         try { if (window.RimkCinema) RimkCinema.refresh(); } catch (e) {}
+        try { if (window.RimkBoard) RimkBoard.refresh(c.key); } catch (e) {}
     }
     function clearRoomCategory() {
         delete document.body.dataset.cat;
