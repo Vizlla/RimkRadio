@@ -1208,7 +1208,7 @@
         voteState = { key: null, up: 0, down: 0, mine: 0 }; resetRoomRank(); refreshVotes(true);
         joinedAt = Date.now();
         replyingTo = null; chatView = []; seenMsgs = new Set(); chatSoundArmed = false;
-        $('chat-messages').innerHTML = '<div class="text-center text-xs text-[#6B7566] my-2">Conexão estabelecida</div>';
+        $('chat-messages').innerHTML = '<div class="chat-hello text-center text-xs text-[#6B7566] my-2">Conexão estabelecida</div>'; chatParts = [];
 
         ensurePlayer();
         if (unsubRoom) unsubRoom();
@@ -1247,7 +1247,7 @@
         lastAppliedStamp = -1; lastAppliedIndex = -1; lastPoll = null;
         try { if (ytPlayer && playerReady) { suppress(); ytPlayer.stopVideo(); } } catch (e) {}
         cancelReply();
-        $('chat-messages').innerHTML = '';
+        $('chat-messages').innerHTML = ''; chatParts = [];
         $('members-list').innerHTML = '';
         $('room-view').classList.add('hidden');
         $('room-header-info').classList.add('hidden'); $('room-header-info').classList.remove('flex');
@@ -2929,7 +2929,7 @@
         const b = e.target.closest('[data-kick]'); if (b) kickUser(b.dataset.kick, b.dataset.name);
     });
 
-    let seenMsgs = new Set(), chatSoundArmed = false;
+    let seenMsgs = new Set(), chatSoundArmed = false, chatParts = [];
     function renderChat(list) {
         const c = $('chat-messages');
         // sem histórico: no P2P o chat já começa vazio; nos outros modos escondemos o que veio antes de eu entrar
@@ -2942,12 +2942,12 @@
         if (seenMsgs.size > 600) seenMsgs = new Set(msgs.map(m => m.id));
         if (chatSoundArmed && fresh) sfx.chat();
         chatSoundArmed = true;
-        let html = '<div class="text-center text-xs text-[#6B7566] my-2">Conexão estabelecida</div>';
+        const parts = [];
         // estilo WhatsApp: mensagens seguidas da mesma pessoa formam um grupo (nome só na 1ª, balões coladinhos)
         const sameGroup = (a, b) => !!a && !!b && !a.system && !b.system && a.user === b.user;
         msgs.forEach((m, i) => {
             if (m.system) {
-                html += `<div data-mid="${esc(m.id)}" class="text-center text-xs text-[#8E9A88] my-1 py-1.5 px-3 bg-white/5 rounded-lg"><i class="fa-solid fa-circle-info mr-1.5 text-nblue"></i>${esc(m.text)}</div>`;
+                parts.push(`<div data-mid="${esc(m.id)}" class="text-center text-xs text-[#8E9A88] my-1 py-1.5 px-3 bg-white/5 rounded-lg"><i class="fa-solid fa-circle-info mr-1.5 text-nblue"></i>${esc(m.text)}</div>`);
                 return;
             }
             const me = m.user === clientUsername;
@@ -2964,7 +2964,7 @@
                 ? `<span class="flex items-center gap-2 mb-1 ${me ? 'flex-row-reverse' : ''}">${avBubble(m.user, 'chat-avatar', col)}<span class="text-xs font-mono font-semibold" style="color:${col};text-shadow:0 0 8px ${col}aa">${esc(m.user)}</span></span>`
                 : '';
             const corner = first ? (me ? 'rounded-tr-sm' : 'rounded-tl-sm') : '';   // só o 1º balão do grupo tem a "pontinha"
-            html += `
+            parts.push(`
             <div class="msg flex flex-col ${me ? 'items-end' : 'items-start'} w-full ${more ? 'mb-0.5' : 'mb-3'}" data-mid="${esc(m.id)}">
                 ${head}
                 <div class="flex items-end gap-1 max-w-[92%] ${me ? 'flex-row-reverse' : ''}">
@@ -2973,10 +2973,22 @@
                     </div>
                     ${m.id ? `<button type="button" class="reply-btn" data-reply="${esc(m.id)}" title="Responder" aria-label="Responder ${esc(m.user)}"><i class="fa-solid fa-reply"></i></button>` : ''}
                 </div>
-            </div>`;
+            </div>`);
         });
-        c.innerHTML = html;
-        c.scrollTop = c.scrollHeight;
+        // render incremental: mantém no DOM o que não mudou e só troca/acrescenta o resto
+        // (antes tudo era apagado e refeito a cada mensagem — com os avatares em camadas isso travava o celular)
+        const kept = chatParts;
+        let k = 0;
+        while (k < kept.length && k < parts.length && kept[k] === parts[k]) k++;
+        if (c.children.length !== kept.length + 1 || !c.firstElementChild || !c.firstElementChild.classList.contains('chat-hello')) {
+            c.innerHTML = '<div class="chat-hello text-center text-xs text-[#6B7566] my-2">Conexão estabelecida</div>' + parts.join('');
+            c.scrollTop = c.scrollHeight;
+        } else if (k < kept.length || k < parts.length) {
+            while (c.children.length > k + 1) c.lastElementChild.remove();
+            c.insertAdjacentHTML('beforeend', parts.slice(k).join(''));
+            c.scrollTop = c.scrollHeight;
+        }
+        chatParts = parts;
     }
 
     /* ============================================================

@@ -1293,3 +1293,40 @@ img, video, iframe { max-width: 100%; }
     #player-head, .controls-bar { display: none; }
     .rv-tab { min-height: 2.2rem; }
 }
+
+
+/* ============================================================
+   MODO LEVE (celular / tablet / tela de toque)
+   Tira o que mais pesa na GPU de aparelhos fracos, sem mexer no layout:
+   - blur de fundo (backdrop-filter) por cima do vídeo
+   - linhas de TV em movimento que repintam a tela inteira a cada quadro
+   - decoração de Natal/Halloween animada, naves e órbitas
+   - brilhos (sombras/drop-shadow) em cada balão do chat
+   ============================================================ */
+@media (max-width: 1023px), (pointer: coarse) {
+    html { scroll-behavior: auto; -webkit-tap-highlight-color: transparent; }
+    button, a, input, select, [role="button"] { touch-action: manipulation; }
+
+    /* fundo: linhas de TV paradas e sem a faixa que desce */
+    body::before { animation: none !important; }
+    body::after { display: none !important; }
+
+    /* sem blur de fundo: o painel fica um pouco mais opaco para compensar */
+    .panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(8, 12, 6, .94) !important; box-shadow: 0 0 14px rgb(var(--accent-rgb) / .06) !important; }
+    .fs-tab, .confirm-backdrop, .pf-pop-in, .em-pop, .song-tip { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .fs-tab, .pf-pop-in { background: rgba(8, 12, 6, .97) !important; }
+
+    /* decorações temáticas e animações de fundo */
+    .xm-layer, .hw-layer, .ships { display: none !important; }
+    .sun, .orbit, .planet { animation: none !important; will-change: auto !important; }
+    .ship svg { filter: none !important; }
+
+    /* sem brilho por balão (era uma sombra desfocada por mensagem) */
+    #chat-messages [style*="box-shadow"], #feed-list [style*="box-shadow"] { box-shadow: none !important; }
+    #chat-messages [style*="text-shadow"], #feed-list [style*="text-shadow"] { text-shadow: none !important; }
+
+    /* listas longas: o navegador só desenha o que está na tela */
+    #chat-messages > .msg { content-visibility: auto; contain-intrinsic-size: auto 56px; }
+    #chat-messages, #feed-list, #playlist-container, #members-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .song-row, .members-grid > * { contain: layout paint; }
+}
