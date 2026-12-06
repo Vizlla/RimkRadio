@@ -1330,3 +1330,32 @@ img, video, iframe { max-width: 100%; }
     #chat-messages, #feed-list, #playlist-container, #members-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .song-row, .members-grid > * { contain: layout paint; }
 }
+
+
+/* ============================================================
+   CABEÇALHO NO CELULAR (login / criar sala)
+   Linha 1: logo à esquerda + botão do tema e conta à direita (tudo numa linha só)
+   Linha 2: card "Portal da Aliança" ocupando a largura toda
+   (dentro da sala continua valendo o cabeçalho compacto lá de cima)
+   ============================================================ */
+@media (max-width: 1023px) {
+    body:not(:has(#room-view:not(.hidden))) header.panel {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+        gap: .55rem .5rem; margin: .5rem .5rem .25rem !important; padding: .6rem .7rem !important;
+    }
+    /* o grupo da direita "se desmancha": o botão do tema, a conta e o card viram itens do próprio cabeçalho */
+    body:not(:has(#room-view:not(.hidden))) header.panel > div:last-child { display: contents; }
+    body:not(:has(#room-view:not(.hidden))) header.panel > div:first-child { flex: 1 1 auto; min-width: 0; gap: .5rem; }
+    body:not(:has(#room-view:not(.hidden))) header.panel img[alt="Logo RimkRadio"] { width: 2.4rem; height: 2.4rem; }
+    body:not(:has(#room-view:not(.hidden))) header.panel h1 img { height: 2.4rem; width: auto; }
+    body:not(:has(#room-view:not(.hidden))) header.panel .chip,
+    body:not(:has(#room-view:not(.hidden))) header.panel button.chip { min-height: 2.5rem; padding: .3rem .6rem; }
+    body:not(:has(#room-view:not(.hidden))) header.panel #xm-btn,
+    body:not(:has(#room-view:not(.hidden))) header.panel #hw-btn { min-width: 2.5rem; justify-content: center; }
+    body:not(:has(#room-view:not(.hidden))) header.panel .site-card { order: 5; flex: 1 1 100%; justify-content: center; margin: 0; }
+    body:not(:has(#room-view:not(.hidden))) header.panel .site-card-text { flex: 0 1 auto; }
+}
+/* telas bem estreitas: some o nome ao lado da fotinha para a linha não estourar */
+@media (max-width: 359px) {
+    body:not(:has(#room-view:not(.hidden))) header.panel #user-chip-name { display: none; }
+}
