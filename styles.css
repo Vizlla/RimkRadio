@@ -204,33 +204,6 @@ html, body { height: 100%; }
 .video-box { min-height: 120px; }
 #youtube-player, #youtube-player iframe { width: 100%; height: 100%; }
 
-@media (min-width: 1024px) {
-    /* Desktop: a página nunca rola; tudo se ajusta ao tamanho do navegador.
-       Os seletores com #room-view têm prioridade sobre as classes utilitárias do Tailwind
-       (ex.: grid-cols-1), que senão sobrescrevem as 3 colunas. */
-    .app-main { overflow: hidden; }
-    #room-view.room-view {
-        min-height: 0;
-        /* 3 colunas: playlist (esq) | vídeo + membros (meio, a maior) | chat (dir) */
-        grid-template-columns: minmax(220px, 2.5fr) minmax(0, 6fr) minmax(280px, 3fr) !important;
-        grid-template-rows: minmax(0, 1fr) !important;   /* linha única = altura disponível */
-    }
-    #room-view .room-col-playlist,
-    #room-view .room-col-chat,
-    #room-view .room-col-center { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-    #room-view .room-col-playlist > .panel,
-    #room-view .room-col-chat > .panel { flex: 1 1 0; min-height: 0; height: auto; }
-    #room-view .playlist-panel, #room-view .chat-panel { min-height: 0; max-height: none; }
-
-    /* Centro: o vídeo cresce até onde der (16:9 pela largura); se faltar altura, ele
-       encolhe antes de esconder "Membros da sessão", que ocupa o que sobrar */
-    #room-view .room-col-center > .player-frame { flex: 0 1 auto; min-height: 0; }
-    #room-view .room-col-center .video-box { flex: 1 1 auto; min-height: 0; }
-    #room-view .room-col-center > .members-panel { flex: 1 0 auto; min-height: 9.5rem; }
-    #room-view .room-col-center .play-btn { width: 2.75rem; height: 2.75rem; font-size: 1rem; box-shadow: 0 0 0 4px rgba(232, 232, 227, 0.12), 0 0 22px rgba(232, 232, 227, 0.4); }
-    #room-view .room-col-center .icon-btn { width: 2.25rem; height: 2.25rem; }
-}
-
 /* Telas baixas: economiza espaço no login */
 @media (max-height: 720px) {
     .eq { display: none; }
@@ -1028,32 +1001,14 @@ img, video, iframe { max-width: 100%; }
 /* abas Playlist/Ranking nunca estouram a coluna */
 #room-view .tab { min-width: 0; white-space: nowrap; overflow: hidden; padding-left: .35rem; padding-right: .35rem; }
 
-/* ---------- Celular e tablet (abaixo de 1024px): uma coluna ---------- */
+/* ---------- Celular e tablet (abaixo de 1024px): ajustes gerais (o layout da sala está em "LAYOUT DA SALA v2") ---------- */
 @media (max-width: 1023px) {
     .app-main { padding: .75rem; -webkit-overflow-scrolling: touch; }
-    header.panel { margin-left: .75rem !important; margin-right: .75rem !important; margin-top: .75rem !important; padding: .6rem .75rem !important; }
     /* campos com 16px: o iPhone não dá zoom ao tocar no campo */
     .field, input, textarea, select { font-size: 16px !important; }
     .chip { font-size: .75rem; padding: .4rem .65rem; }
-    /* o vídeo é parte da página e rola normal; a playlist e o chat ficam com altura confortável */
-    #room-view .playlist-panel { max-height: none; min-height: 18rem; }
-    #room-view .chat-panel { height: min(70dvh, 34rem) !important; min-height: 20rem !important; }
-    .members-grid { max-height: 12rem; }
     #search-results { max-height: min(300px, 40dvh); }
     .panel, .player-frame { background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 24px 24px, 24px 24px !important; }
-}
-
-/* Celular em pé: o vídeo fica fixo no topo enquanto você rola a playlist e o chat */
-@media (max-width: 700px) and (orientation: portrait) and (min-height: 600px) {
-    #room-view .room-col-center { display: contents; }
-    #room-view .player-frame { position: sticky; top: -.75rem; z-index: 72; }
-    #room-view .members-panel { order: 1; }
-}
-
-/* Celular deitado / telas muito baixas: controles mais compactos */
-@media (max-width: 1023px) and (max-height: 520px) {
-    .video-box { min-height: 180px; }
-    #room-view .chat-panel { height: 85dvh !important; }
 }
 
 /* Toque: alvos de pelo menos 44px */
@@ -1062,23 +1017,6 @@ img, video, iframe { max-width: 100%; }
     .tab, .btn, .chip, button.chip { min-height: 2.75rem; }
     .reply-btn { opacity: 1; }
     .song-row button, .rank-row { min-height: 2.75rem; }
-}
-
-/* ---------- PCs pequenos (1024–1279px) ---------- */
-@media (min-width: 1024px) and (max-width: 1279px) {
-    #room-view.room-view { grid-template-columns: minmax(230px, 2.4fr) minmax(0, 5.6fr) minmax(250px, 3fr) !important; gap: .75rem !important; }
-    #room-view .panel-title { font-size: .88rem !important; }
-    #room-view .tab { letter-spacing: .04em; font-size: .68rem; }
-    #room-view .tab i { display: none; }
-    #room-view .playlist-panel .btn { padding-left: .6rem; padding-right: .6rem; font-size: .7rem; letter-spacing: .04em; }
-    #room-view .playlist-panel .field { padding: .6rem .55rem; }
-    .app-main { padding: .75rem; }
-}
-
-/* PC com pouca altura (notebooks 1366x600 etc.): a página rola em vez de cortar */
-@media (min-width: 1024px) and (max-height: 640px) {
-    .app-main { overflow-y: auto; }
-    #room-view.room-view { min-height: 560px; grid-template-rows: minmax(560px, 1fr) !important; }
 }
 
 /* ---------- Telas grandes: tudo cresce junto ---------- */
@@ -1109,13 +1047,249 @@ img, video, iframe { max-width: 100%; }
 .controls-bar .vote-btn { height: 2.5rem; min-width: 4rem; justify-content: center; }
 .controls-bar .seek-field { height: 2.5rem; box-sizing: border-box; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1; }
 .controls-bar .play-btn { width: 3.5rem; height: 3.5rem; }
-@media (min-width: 1024px) {
-    #room-view .room-col-center .controls-bar .icon-btn { width: 2.5rem; height: 2.5rem; }
-    #room-view .room-col-center .controls-bar .play-btn { width: 3.1rem; height: 3.1rem; font-size: 1.1rem; }
-}
 /* barra estreita: reprodução em cima (centralizada); votos à esquerda e ferramentas à direita embaixo */
 .controls-bar.is-compact { grid-template-columns: auto minmax(0, 1fr); }
 .controls-bar.is-compact .ctl-transport { grid-column: 1 / -1; order: -1; }
 /* barra bem estreita (celular): tudo empilhado e centralizado */
 .controls-bar.is-narrow { grid-template-columns: minmax(0, 1fr); }
 .controls-bar.is-narrow .ctl-votes, .controls-bar.is-narrow .ctl-tools { justify-self: center; justify-content: center; }
+
+/* ============================================================
+   LAYOUT DA SALA v2 — o player é o protagonista
+   PC (>=1024px):  [ playlist (trilho fino) | PLAYER GRANDE + membros em faixa | chat ]
+   Celular/tablet: player no topo e abas Chat | Playlist | Pessoas (| Feed) embaixo,
+                   o painel da aba ativa ocupa o resto da tela (sem rolar a página inteira).
+   Celular deitado: player à esquerda, abas + painel à direita.
+   Os seletores usam #room-view para ganhar dos utilitários do Tailwind (CDN).
+   ============================================================ */
+#room-view.room-view { position: relative; min-height: 0; --rv-gap: .75rem; }
+#room-view.room-view:not(.hidden) { display: grid; }
+#room-view .rv-tabs, #room-view .pl-rail, #room-view .pl-dock-btn, #room-view .pl-close-btn { display: none; }
+#room-view .pl-dock-btn, #room-view .pl-close-btn { width: 2.2rem; height: 2.2rem; font-size: .8rem; }
+#room-view .pl-ic-pin { display: none; }
+#current-song-title { font-size: .95rem; }
+/* título e "pedido por" na mesma linha: menos altura gasta fora do vídeo */
+#player-head > .min-w-0 { display: flex; align-items: baseline; gap: .8rem; }
+#player-head #current-song-title { flex: 0 1 auto; min-width: 0; }
+#player-head #current-song-requester { flex: 0 0 auto; max-width: 40%; margin: 0; }
+/* chat: título numa linha só, mesmo em colunas estreitas */
+#room-view .chat-panel .panel-title { white-space: nowrap; font-size: .85rem !important; }
+#room-view .chat-panel .panel-title::before, #room-view .chat-panel .panel-title i { display: none; }
+#room-view .chat-panel > div:first-child { padding: .6rem .75rem; gap: .35rem; }
+#room-view .chat-panel [title="Pessoas online"] { margin-right: .35rem; white-space: nowrap; }
+
+/* ---------- PC ---------- */
+@media (min-width: 1024px) {
+    body:has(#room-view:not(.hidden)) .app-main { overflow-x: hidden; overflow-y: auto; padding: 0 1rem 1rem; }   /* só rola se a janela for baixa demais (< 27rem de sala) */
+    body:has(#room-view:not(.hidden)) header.panel { margin: .7rem 1rem .6rem !important; padding: .45rem 1rem !important; }
+    body:has(#room-view:not(.hidden)) header.panel img[alt="Logo RimkRadio"] { width: 2.4rem; height: 2.4rem; }
+    body:has(#room-view:not(.hidden)) header.panel h1 img { height: 2.4rem; width: auto; }
+    /* a aba FEED fica abaixo do botão da playlist recolhida */
+    body:has(#room-view:not(.hidden)) #feed-handle { top: clamp(220px, 34vh, 380px); }
+
+    #room-view.room-view {
+        --rv-chat: clamp(18rem, 22vw, 26rem);
+        --rv-pl: clamp(15rem, 16vw, 21rem);
+        min-height: 27rem;
+        grid-template-columns: var(--rv-pl) minmax(0, 1fr) var(--rv-chat);
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "pl stage chat";
+        gap: var(--rv-gap);
+    }
+    #room-view.room-view.pl-closed { grid-template-columns: 3rem minmax(0, 1fr) var(--rv-chat); }
+
+    #room-view .room-col-playlist { grid-area: pl; }
+    #room-view .room-col-center   { grid-area: stage; }
+    #room-view .room-col-chat     { grid-area: chat; }
+    #room-view .room-col-playlist, #room-view .room-col-center, #room-view .room-col-chat {
+        display: flex; flex-direction: column; min-height: 0; min-width: 0; height: 100%;
+    }
+    #room-view .room-col-playlist > .panel, #room-view .room-col-chat > .panel { flex: 1 1 0; min-height: 0; height: auto; max-height: none; }
+    #room-view .chat-panel { height: auto; }
+
+    /* playlist recolhida: só o trilho; clicar abre por cima do vídeo (sem empurrar nada) */
+    #room-view.pl-closed .pl-rail { display: flex; }
+    #room-view.pl-closed .room-col-playlist > .playlist-panel { display: none; }
+    #room-view.pl-closed.pl-peek .room-col-playlist > .playlist-panel {
+        display: flex; position: absolute; top: 0; bottom: 0; left: 0; width: min(24rem, 44vw); height: auto; z-index: 80;
+        background: #060906; box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / .5), 28px 0 60px rgba(0, 0, 0, .75);
+    }
+    #room-view .pl-dock-btn { display: inline-flex; }
+    #room-view.pl-peek .pl-ic-collapse { display: none; }
+    #room-view.pl-peek .pl-ic-pin { display: inline; }
+    #room-view.pl-peek .pl-close-btn { display: inline-flex; }
+
+    /* trilho da playlist recolhida */
+    #room-view .pl-rail {
+        flex-direction: column; align-items: center; justify-content: flex-start; gap: .7rem; padding: .9rem 0; width: 100%; cursor: pointer;
+        font: inherit; color: #C3CBBE; transition: border-color .15s, background .15s, color .15s;
+    }
+    #room-view .pl-rail:hover, #room-view .pl-rail:focus-visible { color: #fff; border-color: var(--blue); outline: none; background: rgb(var(--accent-rgb) / .1); }
+    .pl-rail i { font-size: 1.05rem; color: var(--blue); }
+    .pl-rail-count { min-width: 1.55rem; height: 1.55rem; padding: 0 .3rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+        font: 800 .72rem 'Exo 2', sans-serif; color: #050605; background: var(--blue); box-shadow: 0 0 10px rgb(var(--accent-rgb) / .5); }
+    .pl-rail-label { writing-mode: vertical-rl; letter-spacing: .3em; font: 800 .72rem 'Exo 2', sans-serif; font-style: italic; text-transform: uppercase; white-space: nowrap; }
+
+    /* PLAYER: pega toda a largura do palco; Membros vira uma faixa fina embaixo */
+    #room-view .room-col-center { gap: var(--rv-gap); }
+    #room-view .player-frame { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #room-view .player-frame .video-box:not(.fs-on) { flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: 16 / 9; }
+    #room-view .members-panel {
+        flex: 1 0 4.6rem; min-height: 4.6rem; overflow: hidden;
+        flex-direction: row; align-items: center; gap: .75rem; padding: .3rem .85rem;
+    }
+    #room-view .members-head, #room-view .members-meta { display: contents; }
+    #room-view .members-title { order: 0; flex: none; font-size: .74rem; white-space: nowrap; }
+    #room-view .members-title i { display: none; }
+    #room-view .members-grid {
+        order: 1; flex: 1 1 0; min-width: 0; height: 100%; max-height: none; margin: 0;
+        display: flex; flex-wrap: wrap; align-content: flex-start; align-content: safe center; gap: .35rem .5rem; padding: .55rem .25rem .2rem; overflow-y: auto;
+        scrollbar-width: thin;
+    }
+    #room-view #lock-row { order: 2; flex: none; }
+    #room-view #lock-row .lock-text { display: none; }
+    #room-view #members-count { order: 3; flex: none; font-size: .78rem; }
+    #room-view .members-grid .member-card {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av name tools" "av status tools";
+        column-gap: .5rem; align-items: center; text-align: left; max-width: 13rem;
+        padding: .2rem .6rem .2rem .3rem; border: 1px solid var(--edge); background: rgba(2, 4, 2, .55);
+    }
+    #room-view .members-grid .member-avatar { grid-area: av; width: 2.2rem; height: 2.2rem; font-size: .85rem; }
+    #room-view .members-grid .member-name { grid-area: name; margin: 0; font-size: .76rem; }
+    #room-view .members-grid .member-status { grid-area: status; font-size: .64rem; }
+    #room-view .members-grid .member-tools { grid-area: tools; margin: 0; height: auto; }
+
+    /* controles mais enxutos: mais altura para o vídeo */
+    .controls-bar { padding: .4rem .85rem; row-gap: .35rem; column-gap: .75rem; }
+    #room-view .controls-bar .icon-btn { width: 2.2rem; height: 2.2rem; }
+    #room-view .controls-bar .vote-btn { height: 2.2rem; min-width: 3.5rem; }
+    #room-view .controls-bar .seek-field { height: 2.2rem; }
+    #room-view .controls-bar .play-btn { width: 2.9rem; height: 2.9rem; font-size: 1.05rem; }
+    #room-view .controls-bar .ctl-transport { gap: .7rem; }
+    #player-head { padding-top: .45rem !important; padding-bottom: .45rem !important; }
+
+    #room-view .tab { letter-spacing: .05em; font-size: .7rem; }
+    #room-view .tab i { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+    #room-view.room-view { --rv-gap: .6rem; --rv-chat: clamp(17.5rem, 26vw, 20rem); }
+    #room-view .panel-title { font-size: .85rem !important; }
+    #room-view .chat-panel .panel-title { font-size: .78rem !important; letter-spacing: .02em; }
+    #room-view .chat-panel > div:first-child { padding: .55rem .6rem; gap: .25rem; }
+    #room-view .chat-panel #color-btn { margin-right: 0 !important; }
+    #room-view .chat-panel #color-btn, #room-view .chat-panel #sound-btn { width: 2rem !important; height: 2rem !important; }
+    /* colunas estreitas: o "N online" do chat vira só ícone + número; a faixa de membros perde o título */
+    #room-view .chat-panel [title="Pessoas online"] { font-size: 0; }
+    #room-view .chat-panel [title="Pessoas online"] > * { font-size: .72rem; }
+    #room-view .members-title { display: none; }
+}
+/* janelas baixas (notebook com barras do navegador): a faixa de membros e o cabeçalho ficam ainda mais finos */
+@media (min-width: 1024px) and (max-height: 700px) {
+    #room-view .members-panel { flex-basis: 4rem; min-height: 4rem; }
+    #room-view .members-grid .member-avatar { width: 1.9rem; height: 1.9rem; }
+    #room-view .members-grid .member-status { display: none; }
+    #room-view .controls-bar .play-btn { width: 2.6rem; height: 2.6rem; }
+}
+
+/* ---------- Celular e tablet em pé ---------- */
+@media (max-width: 1023px) {
+    body:has(#room-view:not(.hidden)) .app-main { overflow: hidden; padding: 0 .5rem .5rem; }
+    body:has(#room-view:not(.hidden)) header.panel { margin: .4rem .5rem .4rem !important; padding: .35rem .6rem !important; gap: .5rem !important; flex-wrap: nowrap !important; }
+    body:has(#room-view:not(.hidden)) header.panel img[alt="Logo RimkRadio"] { width: 2rem; height: 2rem; }
+    body:has(#room-view:not(.hidden)) header.panel h1 { display: none; }
+    body:has(#room-view:not(.hidden)) header.panel > div { min-width: 0; }
+    body:has(#room-view:not(.hidden)) header.panel > div:last-child { gap: .4rem; flex-wrap: nowrap; flex: 1 1 auto; justify-content: flex-end; }
+    body:has(#room-view:not(.hidden)) #room-header-info { gap: .35rem; flex-wrap: nowrap; min-width: 0; }
+    body:has(#room-view:not(.hidden)) #room-header-info > .chip:first-child { min-width: 0; flex: 0 1 auto; padding: .3rem .55rem; gap: .35rem; }
+    body:has(#room-view:not(.hidden)) #room-header-info .chip { min-height: 2.25rem; padding: .3rem .55rem; }
+    body:has(#room-view:not(.hidden)) #room-header-info button[onclick*="leaveRoom"] span { display: none; }
+    body:has(#room-view:not(.hidden)) #user-chip { padding: .25rem .45rem; min-height: 2.25rem; }
+    body:has(#room-view:not(.hidden)) #user-chip-name { display: none; }
+    body:has(#room-view:not(.hidden)) #feed-handle { display: none !important; }
+
+    #room-view.room-view {
+        height: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
+        grid-template-areas: "player" "tabs" "pane";
+        gap: .45rem;
+    }
+    #room-view .room-col-playlist, #room-view .room-col-center, #room-view .room-col-chat { display: contents; }
+    #room-view .player-frame { grid-area: player; outline: 0; min-width: 0; }
+    #room-view .player-frame .video-box:not(.fs-on) { width: 100%; aspect-ratio: 16 / 9; min-height: 0; }
+    #player-head { padding: .4rem .75rem !important; }
+    #player-head > span { display: none; }
+    #current-song-title { font-size: .85rem; }
+    .controls-bar { padding: .3rem .6rem; row-gap: .25rem; column-gap: .5rem; }
+    #room-view .controls-bar .icon-btn { width: 2.5rem; height: 2.5rem; min-width: 2.5rem; min-height: 2.5rem; }
+    #room-view .controls-bar .vote-btn { height: 2.5rem; min-height: 2.5rem; min-width: 3.4rem; }
+    #room-view .controls-bar .seek-field { height: 2.5rem; }
+    #room-view .controls-bar .play-btn { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
+    #room-view .controls-bar .ctl-transport { gap: .6rem; }
+    body:has(#room-view:not(.hidden)) #room-header-info > .chip:first-child > span:nth-child(2) { display: none; }   /* palavra "Sala" */
+
+    /* abas */
+    #room-view .rv-tabs { grid-area: tabs; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .3rem; }
+    .rv-tab {
+        position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.6rem; padding: 0 .4rem;
+        font: 700 .78rem 'Exo 2', sans-serif; font-style: italic; letter-spacing: .06em; text-transform: uppercase; color: #8E9A88;
+        background: rgba(8, 12, 6, .72); border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; transition: color .15s, border-color .15s, background .15s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .rv-tab i { font-size: .85rem; }
+    @media (max-width: 400px) { .rv-tab i { display: none; } .rv-tab { letter-spacing: .03em; font-size: .72rem; } }
+    .rv-tab[aria-selected="true"] { color: #fff; background: rgb(var(--accent-rgb) / .16); border-color: var(--blue); box-shadow: inset 0 -2px 0 var(--blue); }
+    .rv-tab[aria-selected="true"] i { color: var(--blue); }
+    .rv-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .rv-badge { position: absolute; top: -.4rem; right: .3rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+        font: 800 .65rem 'Exo 2', sans-serif; font-style: normal; letter-spacing: 0; color: #050605; background: var(--blue); box-shadow: 0 0 8px rgb(var(--accent-rgb) / .6); }
+    .rv-badge-soft { color: #C3CBBE; background: rgba(255, 255, 255, .1); box-shadow: none; }
+    .rv-badge.hidden { display: none; }
+    .rv-tab[hidden] { display: none; }
+
+    /* só o painel da aba ativa aparece e ele preenche o resto da tela */
+    #room-view > .room-col-chat > .chat-panel,
+    #room-view > .room-col-playlist > .playlist-panel,
+    #room-view > .room-col-center > .members-panel { display: none; grid-area: pane; min-height: 0; min-width: 0; height: 100%; max-height: none; }
+    #room-view:not([data-mtab]) > .room-col-chat > .chat-panel,
+    #room-view[data-mtab="chat"] > .room-col-chat > .chat-panel,
+    #room-view[data-mtab="list"] > .room-col-playlist > .playlist-panel,
+    #room-view[data-mtab="people"] > .room-col-center > .members-panel { display: flex; }
+    #room-view .playlist-panel { padding: .75rem; }
+    #room-view .members-panel { flex-direction: column; padding: .75rem; overflow: hidden; }
+    #room-view .members-title { white-space: nowrap; font-size: .8rem; }
+    #room-view .members-title i { display: none; }
+    #room-view .members-grid { flex: 1 1 0; min-height: 0; max-height: none; margin-top: .25rem; }
+    #room-view .chat-panel { min-height: 0 !important; }
+}
+
+/* ---------- Celular deitado / telas muito baixas: player à esquerda, abas + painel à direita ---------- */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
+    body:has(#room-view:not(.hidden)) header.panel { margin: .3rem .5rem .3rem !important; padding: .2rem .5rem !important; }
+    body:has(#room-view:not(.hidden)) header.panel img[alt="Logo RimkRadio"] { width: 1.7rem; height: 1.7rem; }
+    #room-view.room-view {
+        grid-template-columns: minmax(0, 1fr) clamp(15rem, 40vw, 23rem);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "player tabs" "player pane";
+        gap: .35rem .5rem;
+    }
+    #room-view .player-frame { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    #room-view .player-frame .video-box:not(.fs-on) { flex: 1 1 auto; aspect-ratio: auto; min-height: 0; }
+    #player-head { padding: .25rem .6rem !important; }
+    #player-head p { display: none; }
+    .controls-bar { padding: .25rem .5rem; }
+    #room-view .controls-bar .icon-btn { width: 2.25rem; height: 2.25rem; min-width: 2.25rem; min-height: 2.25rem; }
+    #room-view .controls-bar .vote-btn { height: 2.25rem; }
+    #room-view .controls-bar .play-btn { width: 2.6rem; height: 2.6rem; }
+    .rv-tab { min-height: 2.25rem; }
+    .rv-tab i { display: none; }
+    .rv-tab { letter-spacing: .03em; font-size: .7rem; }
+}
+
+/* ---------- Celular em pé com o teclado aberto: só sobra o vídeo pequeno + o chat ---------- */
+@media (max-width: 1023px) and (orientation: portrait) and (max-height: 480px) {
+    body:has(#room-view:not(.hidden)) header.panel { display: none; }
+    #room-view .player-frame .video-box:not(.fs-on) { aspect-ratio: auto; height: 26dvh; }
+    #player-head, .controls-bar { display: none; }
+    .rv-tab { min-height: 2.2rem; }
+}
