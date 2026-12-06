@@ -537,6 +537,7 @@
                       color: safeColor(m.color), system: m.system === true };
         if (!out.system && m.replyTo && typeof m.replyTo === 'object') {
             out.replyTo = { id: cleanId(m.replyTo.id), user: clip(m.replyTo.user, 30), text: clip(m.replyTo.text, 120) };
+            const fid = clip(String(m.replyTo.feed ?? ''), 40).replace(/[^A-Za-z0-9_-]/g, ''); if (fid) out.replyTo.feed = fid;   // resposta a um post do feed
         }
         return out;
     }
@@ -987,6 +988,7 @@
         store.addChat = async (id, msg) => {
             const body = { id: cleanId(msg.id), text: clip(msg.text, 500), color: safeColor(msg.color), system: msg.system === true };
             if (msg.replyTo) body.replyTo = { id: cleanId(msg.replyTo.id), user: clip(msg.replyTo.user, 30), text: clip(msg.replyTo.text, 120) };
+            if (msg.replyTo && msg.replyTo.feed) body.replyTo.feed = clip(String(msg.replyTo.feed), 40).replace(/[^A-Za-z0-9_-]/g, '');
             const { error } = await sb.from('messages').insert({ room_id: id, body });
             if (error) throw error;
         };
@@ -1212,7 +1214,7 @@
         if (unsubRoom) unsubRoom();
         if (unsubChat) unsubChat();
         unsubRoom = store.subscribeRoom(currentRoomId, onRoomData);
-        if (window.RimkFeed) { const rid = currentRoomId, f = store.feed; RimkFeed.enter(f ? { list: () => f.list(rid), add: (u) => f.add(rid, u), remove: f.remove, uid: f.uid, canRemove: f.canRemove, color: (n) => userColors.get(n) || nameColor(n), avatar: (n) => avBubble(n, 'chat-avatar'), sound: () => sfx.feed() } : null); }
+        if (window.RimkFeed) { const rid = currentRoomId, f = store.feed; RimkFeed.enter(f ? { list: () => f.list(rid), add: (u) => f.add(rid, u), remove: f.remove, reply: startFeedReply, uid: f.uid, canRemove: f.canRemove, color: (n) => userColors.get(n) || nameColor(n), avatar: (n) => avBubble(n, 'chat-avatar'), sound: () => sfx.feed() } : null); }
         unsubChat = store.subscribeChat(currentRoomId, renderChat);
 
         if (unsubPresence) unsubPresence();
@@ -2880,7 +2882,7 @@
         if (nowTs - lastChatAt < 600) return showNotification('ÉGUA, mano. te acalma! bicho agoniado', 'error');
         lastChatAt = nowTs;
         const msg = { id: Math.random().toString(16).slice(2, 12), user: clientUsername, text, time: Date.now(), color: myColor };
-        if (replyingTo) msg.replyTo = { id: replyingTo.id, user: replyingTo.user, text: replyingTo.text };
+        if (replyingTo) msg.replyTo = { id: replyingTo.id, user: replyingTo.user, text: replyingTo.text, ...(replyingTo.feed ? { feed: replyingTo.feed } : {}) };
         input.value = '';
         cancelReply();
         try { await store.addChat(currentRoomId, msg); }
@@ -2888,14 +2890,23 @@
     };
 
     /* ---------- Responder mensagem ---------- */
+    function setReply(r) {
+        replyingTo = r;
+        $('reply-preview-user').textContent = r.user;
+        $('reply-preview-text').textContent = r.text;
+        $('reply-preview').classList.remove('hidden'); $('reply-preview').classList.add('flex');
+        $('chat-input').focus();
+    }
     function startReply(id) {
         const m = chatView.find(x => x.id === id && !x.system);
         if (!m) return;
-        replyingTo = { id: m.id, user: m.user, text: clip(m.text, 120) };
-        $('reply-preview-user').textContent = m.user;
-        $('reply-preview-text').textContent = replyingTo.text;
-        $('reply-preview').classList.remove('hidden'); $('reply-preview').classList.add('flex');
-        $('chat-input').focus();
+        setReply({ id: m.id, user: m.user, text: clip(m.text, 120) });
+    }
+    // responder um post do feed: vira uma mensagem normal do chat com a citação do post (clique nela volta ao post)
+    function startFeedReply(p) {
+        const fid = clip(String(p.id), 40).replace(/[^A-Za-z0-9_-]/g, '');
+        if (!fid) return;
+        setReply({ id: '', feed: fid, user: clip(p.user, 30), text: clip(p.text, 120) });
     }
     window.cancelReply = function () {
         replyingTo = null;
@@ -2909,6 +2920,7 @@
     }
     $('chat-messages').addEventListener('click', (e) => {
         const r = e.target.closest('[data-reply]'); if (r) return startReply(r.dataset.reply);
+        const f = e.target.closest('[data-gofeed]'); if (f) { if (!(window.RimkFeed && RimkFeed.goto(f.dataset.gofeed))) showNotification('Esse post não está mais no feed.', 'info'); return; }
         const q = e.target.closest('[data-goto]'); if (q) scrollToMsg(q.dataset.goto);
     });
     $('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Escape' && replyingTo) cancelReply(); });
@@ -2944,7 +2956,9 @@
             let quote = '';
             if (m.replyTo) {
                 const qc = userColors.get(m.replyTo.user) || nameColor(m.replyTo.user);
-                quote = `<div class="reply-quote" data-goto="${esc(m.replyTo.id)}" style="border-color:${qc}"><div class="font-semibold truncate" style="color:${qc}">${esc(m.replyTo.user)}</div><div class="truncate text-[#C3CBBE]">${esc(m.replyTo.text)}</div></div>`;
+                quote = m.replyTo.feed
+                    ? `<div class="reply-quote" data-gofeed="${esc(m.replyTo.feed)}" style="border-color:${qc}" title="Ver o post no feed"><div class="font-semibold truncate" style="color:${qc}"><i class="fa-solid fa-rss mr-1"></i>Post de ${esc(m.replyTo.user)} no feed</div><div class="truncate text-[#C3CBBE]">${esc(m.replyTo.text)}</div></div>`
+                    : `<div class="reply-quote" data-goto="${esc(m.replyTo.id)}" style="border-color:${qc}"><div class="font-semibold truncate" style="color:${qc}">${esc(m.replyTo.user)}</div><div class="truncate text-[#C3CBBE]">${esc(m.replyTo.text)}</div></div>`;
             }
             const head = first
                 ? `<span class="flex items-center gap-2 mb-1 ${me ? 'flex-row-reverse' : ''}">${avBubble(m.user, 'chat-avatar', col)}<span class="text-xs font-mono font-semibold" style="color:${col};text-shadow:0 0 8px ${col}aa">${esc(m.user)}</span></span>`

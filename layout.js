@@ -1,6 +1,6 @@
 /* Layout da sala (RimkRadio): o player é o protagonista.
    - PC: a playlist fica recolhida num trilho fino (clique abre por cima do vídeo; "fixar" encaixa ao lado). A escolha fica salva.
-   - Celular/tablet: abas Chat | Playlist | Pessoas (| Feed) embaixo do player, com bolinhas de novidade.
+   - Celular/tablet: abas Chat | Playlist | Pessoas embaixo do player (o Feed é uma aba dentro do Chat), com bolinhas de novidade.
    O desenho em si está em styles.css ("LAYOUT DA SALA v2"); aqui só ficam os estados. */
 (function () {
   'use strict';
@@ -125,7 +125,6 @@
   }
 
   applyDock();
-  addFeedTab();
   watch();
   if (mq.addEventListener) mq.addEventListener('change', function () { peek = false; applyDock(); refreshChatBadge(); });
 })();
