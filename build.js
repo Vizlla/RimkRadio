@@ -43,11 +43,12 @@ if (ytKey) {
 } else {
   console.log('Chave do YouTube: não configurada (opcional — defina YOUTUBE_API_KEY no Render para busca mais estável).');
 }
-// TURN opcional (cinema): sem ele, só funciona entre redes que conseguem conexão direta (STUN).
-// Defina TURN_URLS (separe por vírgula, ex.: turn:meu.servidor:3478,turns:meu.servidor:5349), TURN_USERNAME e TURN_CREDENTIAL.
-const turnUrls = (process.env.TURN_URLS || '').split(',').map((x) => x.trim()).filter((x) => /^turns?:/i.test(x));
-if (turnUrls.length) {
-  fs.writeFileSync(path.join(out, 'turn-config.json'), JSON.stringify({ urls: turnUrls, username: (process.env.TURN_USERNAME || '').trim(), credential: (process.env.TURN_CREDENTIAL || '').trim() }));
-  console.log('TURN: configurado (' + turnUrls.length + ' url).');
-} else console.log('TURN: não configurado (opcional — ajuda quando a conexão direta entre as pessoas falha).');
+// Bunny Stream (cinema): ID da biblioteca (opcional se quem abre o filme colar o link completo do Bunny) + lista de filmes.
+// BUNNY_LIBRARY_ID = número da biblioteca (Stream > sua biblioteca > API/Embed). filmes.json = [{ "titulo": "Nome do filme", "id": "GUID-do-video" }]
+const libId = (process.env.BUNNY_LIBRARY_ID || '').trim();
+let filmes = [];
+try { filmes = JSON.parse(fs.readFileSync(path.join(__dirname, 'filmes.json'), 'utf8')); } catch (e) { /* sem lista: tudo bem */ }
+if (!Array.isArray(filmes)) filmes = [];
+fs.writeFileSync(path.join(out, 'bunny-config.json'), JSON.stringify({ libraryId: /^\d+$/.test(libId) ? libId : '', filmes }));
+console.log('Bunny: biblioteca ' + (libId || '(não definida — use o link completo do vídeo)') + ', ' + filmes.length + ' filme(s) na lista.');
 console.log('Build ok. Supabase URL:', url);
