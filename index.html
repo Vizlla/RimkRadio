@@ -35,15 +35,13 @@
         <!-- Lado direito do cabeçalho: sala / usuário + card RIMKERAMA -->
         <div class="flex items-center gap-3 flex-wrap ml-auto justify-end">
         <div id="room-header-info" class="hidden items-center gap-3">
-            <div class="chip">
+            <div id="room-actions" class="room-actions" data-where="header">
+            <button type="button" onclick="copyRoomLink()" class="chip room-chip hover:border-nblue transition" title="Copiar link da sala para compartilhar" aria-label="Copiar link da sala para compartilhar">
                 <span class="w-2 h-2 rounded-full bg-nyellow animate-pulse shadow-[0_0_8px_#E8E8E3]"></span>
                 <span class="text-[#8E9A88]">Sala</span>
                 <strong id="current-room-code" class="font-display glow-yellow font-semibold tracking-wide max-w-[9rem] sm:max-w-[14rem] truncate"></strong>
                 <span id="current-room-id" class="hidden sm:inline text-xs text-[#6B7566] tracking-widest"></span>
-            </div>
-            <div id="room-actions" class="room-actions" data-where="header">
-            <button type="button" onclick="copyRoomLink()" class="chip copy-chip hover:border-nblue hover:text-nblue transition" title="Copiar link da sala" aria-label="Copiar link da sala">
-                <i class="fa-solid fa-copy text-xs"></i><span class="hidden xl:inline">Compartilhar</span>
+                <i class="fa-solid fa-copy text-[#8E9A88] ml-1" aria-hidden="true"></i>
             </button>
             <div class="relative cat-wrap">
                 <button type="button" id="cat-chip" class="chip cat-chip" onclick="toggleCatPopover()" title="Categoria da sala" aria-haspopup="true" aria-expanded="false">

@@ -1220,7 +1220,7 @@ img, video, iframe { max-width: 100%; }
     body:has(#room-view:not(.hidden)) header.panel > div { min-width: 0; }
     body:has(#room-view:not(.hidden)) header.panel > div:last-child { gap: .4rem; flex-wrap: nowrap; flex: 1 1 auto; justify-content: flex-end; }
     body:has(#room-view:not(.hidden)) #room-header-info { gap: .35rem; flex-wrap: nowrap; min-width: 0; }
-    body:has(#room-view:not(.hidden)) #room-header-info > .chip:first-child { min-width: 0; flex: 0 1 auto; padding: .3rem .55rem; gap: .35rem; }
+    body:has(#room-view:not(.hidden)) #room-header-info .room-chip { min-width: 0; flex: 0 1 auto; padding: .3rem .55rem; gap: .35rem; }
     body:has(#room-view:not(.hidden)) #room-header-info .chip { min-height: 2.25rem; padding: .3rem .55rem; }
     body:has(#room-view:not(.hidden)) #room-header-info button[onclick*="leaveRoom"] span { display: none; }
     body:has(#room-view:not(.hidden)) #user-chip { padding: .25rem .45rem; min-height: 2.25rem; }
@@ -1246,7 +1246,7 @@ img, video, iframe { max-width: 100%; }
     #room-view .controls-bar .seek-field { height: 2.5rem; }
     #room-view .controls-bar .play-btn { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
     #room-view .controls-bar .ctl-transport { gap: .6rem; }
-    body:has(#room-view:not(.hidden)) #room-header-info > .chip:first-child > span:nth-child(2) { display: none; }   /* palavra "Sala" */
+    body:has(#room-view:not(.hidden)) #room-header-info .room-chip > span:nth-child(2) { display: none; }   /* palavra "Sala" */
 
     /* abas */
     #room-view .rv-tabs { grid-area: tabs; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .3rem; }
