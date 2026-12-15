@@ -240,8 +240,10 @@ html, body { height: 100%; }
 .member-crown.cohost { color: var(--blue); filter: drop-shadow(0 0 4px rgb(var(--accent-rgb) / .6)); }
 .promote-btn.on { color: var(--blue); opacity: 1; text-shadow: 0 0 6px rgb(var(--accent-rgb) / .7); }
 /* trava de controles no cabeçalho de Membros: nunca quebra linha nem cresce o painel */
-#lock-row .lock-text { display: none; }
-@media (min-width: 640px) { #lock-row .lock-text { display: inline; } }
+/* a trava agora fica nas ferramentas do player, ao lado da minutagem */
+.lock-btn.is-locked { color: #E8E8E3; border-color: currentColor; background: rgb(255 255 255 / .08); }
+.lock-status { color: #C3CBBE; font-size: .85rem; }
+.lock-status.hidden { display: none; }
 
 .chat-avatar {
     width: 1.6rem; height: 1.6rem; border-radius: 9999px; border: 1.5px solid; flex-shrink: 0;
@@ -624,7 +626,7 @@ body:has(#room-view:not(.hidden)) .site-card { display: none; }
 .cat-opt:hover, .cat-opt:focus-visible { background: color-mix(in srgb, var(--c) 15%, transparent); outline: none; }
 .cat-opt[aria-checked="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 40%, transparent); }
 .cat-opt[aria-checked="true"] span { color: #fff; }
-.cat-popover { position: absolute; top: calc(100% + .5rem); left: 0; z-index: 60; width: min(20rem, 88vw); padding: .9rem; border-radius: 8px;
+.cat-popover { position: fixed; top: 0; left: 0; z-index: 99990; width: min(20rem, 88vw); padding: .9rem; border-radius: 8px;
     background: rgba(8, 12, 6, .97); border: 1px solid color-mix(in srgb, var(--cat, var(--blue)) 45%, transparent); box-shadow: 0 12px 40px rgba(0, 0, 0, .7); }
 .cat-popover.hidden { display: none; }
 .cat-chip { --c: var(--cat, var(--blue)); color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 9%, rgba(2, 4, 2, .6));
@@ -1376,4 +1378,13 @@ img, video, iframe { max-width: 100%; }
 /* telas bem estreitas: some o nome ao lado da fotinha para a linha não estourar */
 @media (max-width: 359px) {
     body:not(:has(#room-view:not(.hidden))) header.panel #user-chip-name { display: none; }
+}
+
+
+/* categoria / pessoas / sair: no PC ficam na barra de baixo (Membros da sessão); no celular, no cabeçalho */
+.room-actions { display: contents; }
+@media (min-width: 1024px) {
+    .room-actions[data-where="bar"] { display: flex; align-items: center; gap: .5rem; flex: none; order: 4; }
+    .room-actions[data-where="bar"] .chip { min-height: 2.25rem; padding: .3rem .7rem; }
+    .room-actions[data-where="bar"] .online-chip { display: none; }   /* o "N pessoas" da própria barra já mostra isso */
 }

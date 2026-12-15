@@ -1117,12 +1117,15 @@
         const admin = hostMode() && store.isAdmin(), locked = !!lastRoom.locked;
         if (!hostMode() || (!admin && !locked)) { box.classList.add('hidden'); box.classList.remove('flex'); return; }
         box.classList.remove('hidden'); box.classList.add('flex');
-        st.innerHTML = locked
-            ? '<i class="fa-solid fa-lock mr-1.5 text-nyellow"></i><span class="lock-text">Só anfitriões controlam</span>'
-            : '<i class="fa-solid fa-lock-open mr-1.5 text-nblue"></i><span class="lock-text">Todos controlam</span>';
+        // quem manda vê só o botão (o próprio cadeado mostra o estado); os demais veem o cadeado quando está travado
+        st.classList.toggle('hidden', admin);
+        st.title = 'Só os anfitriões controlam o player';
+        st.innerHTML = '<i class="fa-solid fa-lock text-nyellow"></i>';
         btn.classList.toggle('hidden', !admin);
-        btn.textContent = locked ? 'Liberar' : 'Travar';
-        btn.title = locked ? 'Liberar os controles para todos' : 'Travar os controles (só anfitriões controlam)';
+        btn.classList.toggle('is-locked', locked);
+        btn.innerHTML = locked ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-lock-open"></i>';
+        const t = locked ? 'Liberar os controles para todos' : 'Travar os controles (só anfitriões controlam)';
+        btn.title = t; btn.setAttribute('aria-label', t);
     }
 
     /* ---------- Entrar / criar sala ---------- */
@@ -1487,12 +1490,26 @@
         const p = $('cat-popover'); if (p) p.classList.add('hidden');
         const c = $('cat-chip'); if (c) c.setAttribute('aria-expanded', 'false');
     }
+    // o menu vai para o <body> e abre com position:fixed: assim nenhum painel/player o corta ou cobre
+    function placeCatPopover() {
+        const pop = $('cat-popover'), chip = $('cat-chip'); if (!pop || !chip) return;
+        const r = chip.getBoundingClientRect(), m = 8;
+        pop.style.visibility = 'hidden'; pop.classList.remove('hidden');
+        const w = pop.offsetWidth, h = pop.offsetHeight;
+        const left = Math.min(Math.max(m, r.right - w), Math.max(m, window.innerWidth - w - m));
+        let top = r.top - h - m;                       // prefere abrir para cima (barra de baixo)
+        if (top < m) top = Math.min(r.bottom + m, Math.max(m, window.innerHeight - h - m));
+        pop.style.left = left + 'px'; pop.style.top = top + 'px'; pop.style.visibility = '';
+    }
     window.toggleCatPopover = function () {
         if (!(hostMode() && currentRoomId && store.isAdmin())) return;
         const pop = $('cat-popover'), open = pop.classList.contains('hidden');
-        pop.classList.toggle('hidden', !open);
+        if (open) { if (pop.parentNode !== document.body) document.body.appendChild(pop); placeCatPopover(); }
+        else pop.classList.add('hidden');
         $('cat-chip').setAttribute('aria-expanded', String(open));
     };
+    window.addEventListener('resize', closeCatPopover);
+
     async function changeRoomCategory(key) {
         closeCatPopover();
         if (!store.setCategory || !store.isAdmin() || key === currentCat) return;

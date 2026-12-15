@@ -44,7 +44,8 @@
                     <i class="fa-solid fa-copy"></i>
                 </button>
             </div>
-            <div class="relative">
+            <div id="room-actions" class="room-actions" data-where="header">
+            <div class="relative cat-wrap">
                 <button type="button" id="cat-chip" class="chip cat-chip" onclick="toggleCatPopover()" title="Categoria da sala" aria-haspopup="true" aria-expanded="false">
                     <i id="cat-chip-icon" class="fa-solid fa-music text-xs" aria-hidden="true"></i>
                     <span id="cat-chip-label" class="hidden sm:inline">Música</span>
@@ -55,13 +56,14 @@
                     <div id="cat-grid-room" class="cat-grid" role="radiogroup" aria-label="Categoria da sala"></div>
                 </div>
             </div>
-            <div class="chip" title="Pessoas conectadas na sala">
+            <div class="chip online-chip" title="Pessoas conectadas na sala">
                 <i class="fa-solid fa-users text-xs text-nblue"></i>
                 <span id="header-online" class="font-semibold text-white">1</span>
             </div>
             <button onclick="leaveRoom()" class="chip hover:border-nyellow hover:text-nyellow transition" title="Sair da sala">
                 <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i><span>Sair da sala</span>
             </button>
+            </div>
         </div>
 
         <!-- Idioma: Português / English (i18n.js) -->
@@ -429,6 +431,11 @@
                         </div>
                         <!-- Ferramentas: minutagem (quem controla), tela cheia, sincronizar e reações -->
                         <div class="ctl-group ctl-tools seek-group" role="group" aria-label="Ferramentas do player">
+                            <span id="lock-row" class="hidden items-center gap-1.5">
+                                <span id="lock-status" class="lock-status whitespace-nowrap"></span>
+                                <button type="button" id="lock-btn" onclick="toggleLock()" class="icon-btn lock-btn hidden" aria-label="Travar os controles"><i class="fa-solid fa-lock-open"></i></button>
+                                <i class="ctl-sep" aria-hidden="true"></i>
+                            </span>
                             <span id="seek-box" class="hidden items-center gap-1.5">
                                 <input type="text" id="seek-input" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="min:seg" aria-label="Minuto do vídeo para levar a sala" title="Ex.: 1:30 ou 1:02:03" class="field seek-field" onkeydown="if(event.key==='Enter'){event.preventDefault();seekToInput();}">
                                 <button type="button" onclick="seekToInput()" class="icon-btn" title="Levar todo mundo para esse minuto" aria-label="Levar todo mundo para esse minuto"><i class="fa-solid fa-forward-fast"></i></button>
@@ -447,10 +454,6 @@
                             <i class="fa-solid fa-users mr-3 text-nblue"></i> Membros da sessão
                         </h3>
                         <span class="members-meta flex items-center gap-3 min-w-0">
-                            <span id="lock-row" class="hidden items-center gap-2 text-xs text-[#8E9A88]">
-                                <span id="lock-status" class="whitespace-nowrap"></span>
-                                <button id="lock-btn" onclick="toggleLock()" class="btn btn-blue px-2.5 py-1 text-xs hidden">Travar</button>
-                            </span>
                             <span id="members-count" class="text-sm glow-blue whitespace-nowrap">Conectando...</span>
                         </span>
                     </div>
@@ -545,6 +548,7 @@
     <script src="feed.js?v=2"></script>
     <script src="cinema.js?v=10"></script>
     <script src="fullscreen.js?v=3"></script>
+    <script src="room-actions.js?v=1"></script>
     <script src="emotes.js?v=1"></script>
     <script src="script.js?v=15"></script>
     <script src="layout.js?v=1"></script>
