@@ -138,7 +138,7 @@
     body.cin-on #room-view .room-col-center > .members-panel{flex:0 0 auto}
   }
   .video-box.fs-on.fs-chat-open #cin-layer{right:var(--fs-chat-w)}
-  @media (max-width:760px){.video-box.fs-on.fs-chat-open #cin-layer{right:0}}
+  @media (max-width:760px) and (orientation:portrait){.video-box.fs-on.fs-chat-open #cin-layer{right:0}}.video-box.fs-rot.fs-chat-open #cin-layer{right:var(--fs-chat-w)}
 
   #cin-lstart{position:absolute;left:10px;bottom:10px;z-index:15;display:none;align-items:center;gap:8px;background:rgba(6,9,6,.88);color:var(--blue,#99FF00);border:1px solid var(--blue,#99FF00);border-radius:99px;padding:7px 14px;font:600 13px 'Exo 2',system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(4px);transition:box-shadow .2s,background .2s}
   #cin-lstart.on{display:inline-flex}

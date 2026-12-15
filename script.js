@@ -1070,6 +1070,9 @@
     let currentRoomName = '';        // nome da sala em que estou
     let myListing = null;            // dados da sala que EU criei (é o que vai para a lista de salas)
     let currentUser = null;          // conta logada (o nome dela é o nickname nas salas)
+    // Janela para os módulos de fora (friends.js): cliente do Supabase, id e nome de quem está logado + um "ping" de mensagem
+    window.RimkSession = { get sb() { return store.sb || null; }, get uid() { return store.uid || null; }, get name() { return currentUser; } };
+    window.rimkPing = () => { try { sfx.chat(); } catch (e) {} };
     let clientUsername = 'Guest';
     let joinedAt = 0;                // hora em que entrei na sala (usado para não mostrar histórico)
     let replyingTo = null;           // mensagem que estou respondendo
@@ -3046,6 +3049,7 @@
         showLoggedIn();
         loadMyAvatar();
         loadMyProfile();
+        document.dispatchEvent(new CustomEvent('rimk:login', { detail: { id: user.id, name: currentUser } }));   // abre a aba de amigos (friends.js)
         if (pendingRoom) { const id = pendingRoom; pendingRoom = null; setTimeout(() => pickRoom(id), 60); }   // clicou numa sala antes de entrar
     }
 
@@ -3095,6 +3099,7 @@
     };
 
     function resetToLogin(expired) {
+        document.dispatchEvent(new CustomEvent('rimk:logout'));
         if (currentRoomId) { try { leaveRoomUI(); } catch (e) {} }
         currentUser = null; pendingRoom = null; store.uid = null;
         myAvatar = null; paintChipAvatar();

@@ -10,6 +10,23 @@
   const panel = () => document.querySelector('#room-view .chat-panel') || document.querySelector('#fs-chat-slot .chat-panel');
   let home = null, chatOpen = null, obs = null;
 
+  // celular / tablet (toque)
+  const isTouch = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const portraitMQ = window.matchMedia ? matchMedia('(orientation: portrait)') : null;
+  // no celular, a tela cheia vira o aparelho para a horizontal (Android/Chrome)
+  function lockLandscape() {
+    if (!isTouch()) return;
+    try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {}
+  }
+  function unlockOrientation() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  // iPhone (sem tela cheia nativa / sem travar orientação): se o celular está em pé, gira a "tela cheia falsa" por CSS
+  function syncRotate() {
+    const b = box(); if (!b) return;
+    b.classList.toggle('fs-rot', active() && b.classList.contains('fs-fake') && isTouch() && !!portraitMQ && portraitMQ.matches);
+  }
+
   const active = () => { const b = box(); return !!b && b.classList.contains('fs-on'); };
   const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 
@@ -39,7 +56,8 @@
       p.parentNode.insertBefore(home, p);
       slot.appendChild(p);
     }
-    setChat(chatOpen === null ? window.innerWidth >= 900 : chatOpen);
+    setChat(chatOpen === null ? (isTouch() || window.innerWidth >= 900) : chatOpen);
+    syncRotate();
     // mensagem nova com o chat escondido → bolinha no botão
     const msgs = $('chat-messages');
     if (msgs && 'MutationObserver' in window) {
@@ -56,7 +74,8 @@
     const p = document.querySelector('#fs-chat-slot .chat-panel');
     if (p && home && home.parentNode) { home.parentNode.insertBefore(p, home); }
     if (home) { home.remove(); home = null; }
-    if (b) b.classList.remove('fs-on', 'fs-fake', 'fs-chat-open');
+    if (b) b.classList.remove('fs-on', 'fs-fake', 'fs-chat-open', 'fs-rot');
+    unlockOrientation();
     if ($('fs-chat-dot')) $('fs-chat-dot').classList.add('hidden');
     toBottom();
   }
@@ -69,6 +88,7 @@
       else if (b.webkitRequestFullscreen) { b.webkitRequestFullscreen(); ok = true; }
     } catch (e) {}
     if (!ok) b.classList.add('fs-fake');
+    else lockLandscape();
     activate();
   }
 
@@ -82,6 +102,9 @@
   const onFsChange = () => { const b = box(); if (b && active() && !b.classList.contains('fs-fake') && nativeEl() !== b) deactivate(); };
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
+  if (portraitMQ) { (portraitMQ.addEventListener ? portraitMQ.addEventListener('change', syncRotate) : portraitMQ.addListener(syncRotate)); }
+  window.addEventListener('orientationchange', function () { setTimeout(syncRotate, 200); });
+  window.addEventListener('resize', syncRotate);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && active() && box().classList.contains('fs-fake')) exit(); });
 
   window.toggleStageFullscreen = () => (active() ? exit() : enter());

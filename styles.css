@@ -824,6 +824,24 @@ body[data-cat] #room-view .play-btn { color: #050605; }
     .video-box.fs-on.fs-chat-open { padding-right: 0; }
 }
 
+/* celular na horizontal: o chat fica AO LADO do vídeo (não por cima) e liga/desliga pela abinha */
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+    .video-box { --fs-chat-w: clamp(210px, 34vw, 320px); }
+    .video-box.fs-on.fs-chat-open { padding-right: var(--fs-chat-w); }
+    .video-box.fs-on { padding-left: env(safe-area-inset-left, 0px); }
+    .video-box.fs-on.fs-chat-open .fs-chat-slot { padding-right: env(safe-area-inset-right, 0px); background: #060906; }
+    .fs-btn { width: 1.9rem; height: 2.1rem; }
+}
+
+/* iPhone / sem tela cheia nativa, celular em pé: gira a tela cheia 90° para ficar na horizontal */
+.video-box.fs-fake.fs-rot {
+    inset: auto; top: 0; right: auto; bottom: auto; left: 100vw; left: 100dvw;
+    width: 100vh; width: 100dvh; height: 100vw; height: 100dvw;
+    transform-origin: 0 0; transform: rotate(90deg);
+    --fs-chat-w: clamp(210px, 34vh, 320px); --fs-chat-w: clamp(210px, 34dvh, 320px);
+}
+.video-box.fs-fake.fs-rot.fs-chat-open { padding-right: var(--fs-chat-w); }
+
 /* campo de minutagem na barra de controles */
 .seek-field { width: 5.2rem; padding: .35rem .6rem !important; font-size: .8rem; text-align: center; }
 

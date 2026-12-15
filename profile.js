@@ -26,6 +26,7 @@
         root.addEventListener('click', (e) => {
             const b = e.target.closest('[data-pf]'); if (!b || !st) return;
             if (b.dataset.pf === 'edit') { const fn = st.onEdit; close(); if (typeof fn === 'function') fn(); }
+            if (b.dataset.pf === 'friend') friendClick(b);
         });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st) close(); });
         document.addEventListener('pointerdown', (e) => {                       // clicar/tocar fora fecha
@@ -66,6 +67,23 @@
         root.style.setProperty('--ax', Math.round(ax) + 'px');
     }
 
+    // Botão de amizade (friends.js): adicionar / pedido enviado / aceitar / mandar mensagem
+    const FR_ICON = { none: 'fa-user-plus', outgoing: 'fa-hourglass-half', incoming: 'fa-user-check', friend: 'fa-comment' };
+    function friendBtn(name) {
+        if (!window.RimkFriends || !RimkFriends.ready()) return '';
+        const fs = RimkFriends.stateFor(name);
+        return `<button type="button" class="btn ${fs === 'outgoing' ? 'btn-blue' : 'btn-yellow'} px-4 py-2 text-xs pf-edit" data-pf="friend" data-fs="${fs}"${fs === 'outgoing' ? ' disabled style="opacity:.6;cursor:default"' : ''}><i class="fa-solid ${FR_ICON[fs] || 'fa-user-plus'} mr-1" aria-hidden="true"></i>${esc(RimkFriends.label(fs))}</button>`;
+    }
+    function friendClick(b) {
+        const fs = b.dataset.fs, key = st && st.key, name = st && st.name;
+        if (!name || fs === 'outgoing' || !window.RimkFriends) return;
+        b.disabled = true;
+        Promise.resolve(RimkFriends.cardAction(name, fs)).catch(() => {}).then(() => {
+            if (fs === 'friend') close();                                   // abriu a conversa: o card sai de cima
+            else if (st && st.key === key) paint();
+        });
+    }
+
     function paint() {
         if (!root || !st) return;
         const s = st, col = safeColor(s.color);
@@ -95,7 +113,7 @@
                 <span class="pf-likes-l">${s.state === 'ok' && s.card && s.card.likes === 1 ? 'like recebido' : 'likes recebidos'}</span>
             </div>
             ${note}
-            ${s.isMe ? '<button type="button" class="btn btn-yellow px-4 py-2 text-xs pf-edit" data-pf="edit"><i class="fa-solid fa-pen mr-1"></i>Editar perfil</button>' : ''}`;
+            ${s.isMe ? '<button type="button" class="btn btn-yellow px-4 py-2 text-xs pf-edit" data-pf="edit"><i class="fa-solid fa-pen mr-1"></i>Editar perfil</button>' : friendBtn(s.name)}`;
         place();
     }
 
