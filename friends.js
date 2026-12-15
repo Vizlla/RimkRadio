@@ -126,6 +126,10 @@
         document.body.appendChild(root);
         ['fab', 'fab-badge', 'panel', 'head', 'back', 'title', 'unfriend', 'min', 'v-list', 'v-chat', 'add', 'add-in', 'add-btn', 'add-msg', 'list', 'confirm', 'msgs', 'send-err', 'form', 'input', 'send']
             .forEach(k => { el[k] = root.querySelector('#fr-' + k); });
+        // o botão "Amigos" mora no cabeçalho, entre o idioma e o perfil (a janelinha continua flutuante)
+        el.fab.setAttribute('translate', 'no');
+        const slot = document.getElementById('fr-fab-slot');
+        if (slot) slot.appendChild(el.fab);
         el.fab.addEventListener('click', () => (isOpen ? close() : open()));
         el.min.addEventListener('click', close);
         el.back.addEventListener('click', showList);
@@ -232,7 +236,7 @@
         if (!root) return;
         const n = unreadTotal() + incomingCount();
         el['fab-badge'].hidden = n === 0; el['fab-badge'].textContent = n > 99 ? '99+' : String(n);
-        root.classList.toggle('has-news', n > 0);
+        root.classList.toggle('has-news', n > 0); el.fab.classList.toggle('has-news', n > 0);
     }
 
     function renderConfirm() {
@@ -269,7 +273,7 @@
     /* ---------- abrir / fechar / posição ---------- */
     function open() {
         if (!started) return;
-        isOpen = true; el.panel.hidden = false; el.fab.setAttribute('aria-expanded', 'true'); root.classList.add('is-open');
+        isOpen = true; el.panel.hidden = false; el.fab.setAttribute('aria-expanded', 'true'); root.classList.add('is-open'); el.fab.classList.add('is-open');
         try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (e) { /* tudo bem */ }
         applyPos(); refreshList();
         if (view === 'chat') { markRead(cur); setTimeout(() => el.input.focus(), 30); }
@@ -277,7 +281,7 @@
     }
     function close() {
         isOpen = false; if (!root) return;
-        el.panel.hidden = true; el.fab.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open');
+        el.panel.hidden = true; el.fab.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open'); el.fab.classList.remove('is-open');
         try { sessionStorage.removeItem(OPEN_KEY); } catch (e) { /* tudo bem */ }
     }
     function showList() {
@@ -493,7 +497,7 @@
         const S = window.RimkSession;
         if (!S || !S.sb || !S.uid || started) return;
         sb = S.sb; me = { id: S.uid, name: S.name }; started = true; listError = false;
-        build(); root.hidden = false; showList(); renderBadge();
+        build(); root.hidden = false; el.fab.hidden = false; showList(); renderBadge();
         subscribe();
         await refreshList();
         let wasOpen = false; try { wasOpen = sessionStorage.getItem(OPEN_KEY) === '1'; } catch (e) { /* tudo bem */ }
@@ -504,7 +508,7 @@
         started = false; clearInterval(pollT); clearTimeout(refreshT); document.removeEventListener('visibilitychange', onVisible);
         try { if (msgChan) sb.removeChannel(msgChan); if (presChan) sb.removeChannel(presChan); } catch (e) { /* tudo bem */ }
         msgChan = presChan = null; rtOk = false; friends = []; msgs = new Map(); online = new Set(); cur = null; view = 'list'; tab = 'friends'; confirmingRemove = false;
-        if (root) { close(); root.hidden = true; el['add-in'].value = ''; el.input.value = ''; showNote(el['add-msg'], ''); }
+        if (root) { close(); root.hidden = true; el.fab.hidden = true; el['add-in'].value = ''; el.input.value = ''; showNote(el['add-msg'], ''); }
         sb = null; me = null;
     }
 
